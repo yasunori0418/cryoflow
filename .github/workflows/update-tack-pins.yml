@@ -1,0 +1,65 @@
+name: Update tack pins
+
+on:
+  schedule:
+    # Every Monday at 04:17 JST
+    - cron: "17 19 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: update-tack-pins
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          # The GitHub App token is used for pushing instead
+          persist-credentials: false
+
+      - name: Setup Nix
+        uses: $/.github/actions/setup-nix
+
+      - name: Update pins
+        # Explicit bash enables pipefail, so tee does not hide a tack failure
+        shell: bash
+        env:
+          # Avoid the rate limit for anonymous GitHub API access
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          nix shell nixpkgs#tack -c tack update | tee "$RUNNER_TEMP/update.log"
+          # Do not run `tack init --resolver` here: the committed resolver may come from
+          # a newer tack than the one in nixpkgs, and would be downgraded
+          {
+            echo '```'
+            cat "$RUNNER_TEMP/update.log"
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+
+      # A pull request created with GITHUB_TOKEN would not trigger the Test workflow
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ vars.TACK_UPDATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TACK_UPDATE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      # Does nothing when .tack has no changes
+      - name: Create or update pull request
+        uses: peter-evans/create-pull-request@v8.1.4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          sign-commits: true
+          add-paths: .tack
+          branch: update/tack-pins
+          commit-message: "build(nix): update tack pins"
+          title: "build(nix): update tack pins"
+          body-path: ${{ runner.temp }}/body.md
