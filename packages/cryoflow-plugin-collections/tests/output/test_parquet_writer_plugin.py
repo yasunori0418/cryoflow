@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import polars as pl
+from polars.testing import assert_frame_equal
 from returns.result import Failure, Success
 
 from cryoflow_plugin_collections.output.parquet_writer import ParquetWriterPlugin
@@ -217,3 +218,26 @@ class TestParquetWriterPlugin:
         error = result.failure()
         assert isinstance(error, ValueError)
         assert 'Cannot create parent directory' in str(error)
+
+    def test_execute_streaming_keeps_row_order(self, tmp_path: Path) -> None:
+        """Test that a LazyFrame large enough to be split into chunks is written in order."""
+        row_count = 500_000
+        df = pl.DataFrame({'id': range(row_count)})
+        plugin = ParquetWriterPlugin({'output_path': str(tmp_path / 'output.parquet')}, tmp_path)
+
+        result = plugin.execute(df.lazy().with_columns((pl.col('id') * 2).alias('doubled')))
+
+        assert isinstance(result, Success)
+        written = pl.read_parquet(tmp_path / 'output.parquet')
+        assert_frame_equal(written, df.with_columns((pl.col('id') * 2).alias('doubled')))
+
+    def test_execute_writes_map_column(self, tmp_path: Path) -> None:
+        """Test that a Map column survives the round trip through the writer."""
+        attributes = pl.Series('attributes', [{'x': 10}, {'y': 20}], dtype=pl.Map(pl.String, pl.Int64))
+        df = pl.DataFrame({'id': [1, 2], 'attributes': attributes})
+        plugin = ParquetWriterPlugin({'output_path': str(tmp_path / 'output.parquet')}, tmp_path)
+
+        result = plugin.execute(df.lazy())
+
+        assert isinstance(result, Success)
+        assert_frame_equal(pl.read_parquet(tmp_path / 'output.parquet'), df)

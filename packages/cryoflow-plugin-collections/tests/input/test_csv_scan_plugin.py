@@ -152,3 +152,14 @@ class TestCsvScanPlugin:
         assert isinstance(result, Failure)
         assert isinstance(result.failure(), TypeError)
         assert str(result.failure()) == "Option 'input_path' must be str"
+
+    def test_first_line_is_always_the_header(self, tmp_path: Path) -> None:
+        """Test that the first line becomes the column names even if the CSV has no header."""
+        csv_path = tmp_path / 'no_header.csv'
+        csv_path.write_text('1,10\n2,20\n3,30\n')
+        plugin = CsvScanPlugin({'input_path': str(csv_path)}, tmp_path)
+
+        collected = plugin.execute().unwrap().lazy().collect()
+
+        assert plugin.dry_run().unwrap() == {'1': pl.Int64(), '10': pl.Int64()}
+        assert collected.rows() == [(2, 20), (3, 30)]

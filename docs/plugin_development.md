@@ -40,6 +40,7 @@
   - [12.1 Type Definitions](#121-type-definitions)
   - [12.2 Base Class API](#122-base-class-api)
   - [12.3 Polars Method Reference](#123-polars-method-reference)
+  - [12.4 Migrating to Polars 2](#124-migrating-to-polars-2)
 
 ---
 
@@ -221,6 +222,8 @@ from cryoflow_plugin_collections.libs.core import (
 ```
 
 **Note**: You don't need to add `polars` or `returns` as direct dependencies. Use the ones provided by `cryoflow-plugin-collections`.
+
+cryoflow 0.3.0 and later require Python 3.12 or later and Polars 2.x (`polars>=2.0,<3`). To update a plugin written for Polars 1.x, see [12.4 Migrating to Polars 2](#124-migrating-to-polars-2).
 
 ### 3.2 Project Structure
 
@@ -1169,7 +1172,7 @@ description = "Custom plugins for Cryoflow"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "cryoflow-plugin-collections>=0.1.0",  # Plugin development library
+    "cryoflow-plugin-collections>=0.3.0",  # Plugin development library
 ]
 
 [project.optional-dependencies]
@@ -1661,6 +1664,45 @@ pl.col('value').count()
 # Alias (rename column)
 pl.col('old_name').alias('new_name')
 ```
+
+### 12.4 Migrating to Polars 2
+
+cryoflow 0.3.0 changed the required Polars version from 1.x to 2.x (`polars>=2.0,<3`). Because `cryoflow_plugin_collections.libs.polars` re-exports the public Polars API as is, the changes in Polars 2 also affect plugin code.
+
+#### Removed APIs
+
+APIs deprecated in 1.x have been removed. The main replacements are:
+
+| Removed API | Replacement |
+|---|---|
+| `DataFrame.melt()` / `LazyFrame.melt()` | `unpivot()` |
+| `DataFrame.with_row_count()` / `LazyFrame.with_row_count()` | `with_row_index()` |
+| `Expr.where()` | `Expr.filter()` |
+
+`cut()` / `qcut()` on `Expr` and `Series` are deprecated.
+
+Running your tests with `pytest -W error::DeprecationWarning` detects the use of deprecated APIs.
+
+#### Map type
+
+Map columns in Parquet and Arrow IPC files are read as the `Map` type instead of `List(Struct)`. The schema passed to `dry_run` also contains `pl.Map`.
+
+```python
+from cryoflow_plugin_collections.libs.polars import pl
+
+# Get a value by key
+df.with_columns(pl.col('attributes').map.get('x').alias('x'))
+
+# Cast when passing the column to code that expects List(Struct)
+df.with_columns(pl.col('attributes').cast(pl.List(pl.Struct({'key': pl.String, 'value': pl.Int64}))))
+```
+
+#### Built-in input plugins
+
+- Parquet `ENUM` columns are read as `String`.
+- `csv_scan` always treats the first line as the header. For a CSV without a header, the values in the first line become the column names.
+
+For the full list of changes, see the [official Polars upgrade guide](https://github.com/pola-rs/polars/blob/main/docs/source/releases/upgrade/2.md).
 
 ---
 

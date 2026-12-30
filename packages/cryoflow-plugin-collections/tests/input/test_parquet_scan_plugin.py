@@ -8,6 +8,8 @@ from returns.result import Failure, Success
 
 from cryoflow_plugin_collections.input.parquet_scan import ParquetScanPlugin
 
+FIXTURES_DIR = Path(__file__).parent.parent / 'fixtures'
+
 
 class TestParquetScanPlugin:
     """Tests for ParquetScanPlugin."""
@@ -152,3 +154,39 @@ class TestParquetScanPlugin:
         assert isinstance(result, Failure)
         assert isinstance(result.failure(), TypeError)
         assert str(result.failure()) == "Option 'input_path' must be str"
+
+    def test_map_column_is_read_as_map(self, tmp_path: Path) -> None:
+        """Test that a map column keeps the polars 2 Map dtype in both dry_run and execute."""
+        parquet_path = tmp_path / 'input.parquet'
+        map_dtype = pl.Map(pl.String, pl.Int64)
+        attributes = pl.Series('attributes', [{'x': 10, 'y': 20}, {'z': 30}], dtype=map_dtype)
+        pl.DataFrame({'id': [1, 2], 'attributes': attributes}).write_parquet(parquet_path)
+        plugin = ParquetScanPlugin({'input_path': str(parquet_path)}, tmp_path)
+
+        schema = plugin.dry_run().unwrap()
+        collected = plugin.execute().unwrap().lazy().collect()
+
+        assert schema['attributes'] == map_dtype
+        assert collected.schema['attributes'] == map_dtype
+        assert collected['attributes'].to_list() == [{'x': 10, 'y': 20}, {'z': 30}]
+
+    def test_enum_and_map_written_by_other_tools(self, tmp_path: Path) -> None:
+        """Test the dtypes of Parquet ENUM and MAP columns written without polars metadata.
+
+        The fixture was written by DuckDB 1.5.5 with the following statement:
+
+            COPY (SELECT * FROM (VALUES
+                (1, 'a'::ENUM('a','b'), MAP {'x': 10, 'y': 20}),
+                (2, 'b'::ENUM('a','b'), MAP {'z': 30})
+            ) t(id, category, attributes)) TO 'duckdb_enum_map.parquet' (FORMAT parquet);
+        """
+        plugin = ParquetScanPlugin({'input_path': str(FIXTURES_DIR / 'duckdb_enum_map.parquet')}, tmp_path)
+
+        schema = plugin.dry_run().unwrap()
+        collected = plugin.execute().unwrap().lazy().collect()
+
+        assert schema['category'] == pl.String()
+        assert schema['attributes'] == pl.Map(pl.String, pl.Int32)
+        assert dict(collected.schema) == schema
+        assert collected['category'].to_list() == ['a', 'b']
+        assert collected['attributes'].to_list() == [{'x': 10, 'y': 20}, {'z': 30}]

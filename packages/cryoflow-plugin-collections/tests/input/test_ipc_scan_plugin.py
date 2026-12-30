@@ -152,3 +152,18 @@ class TestIpcScanPlugin:
         assert isinstance(result, Failure)
         assert isinstance(result.failure(), TypeError)
         assert str(result.failure()) == "Option 'input_path' must be str"
+
+    def test_map_column_is_read_as_map(self, tmp_path: Path) -> None:
+        """Test that a map column keeps the polars 2 Map dtype in both dry_run and execute."""
+        ipc_path = tmp_path / 'input.ipc'
+        map_dtype = pl.Map(pl.String, pl.Int64)
+        attributes = pl.Series('attributes', [{'x': 10, 'y': 20}, {'z': 30}], dtype=map_dtype)
+        pl.DataFrame({'id': [1, 2], 'attributes': attributes}).write_ipc(ipc_path)
+        plugin = IpcScanPlugin({'input_path': str(ipc_path)}, tmp_path)
+
+        schema = plugin.dry_run().unwrap()
+        collected = plugin.execute().unwrap().lazy().collect()
+
+        assert schema['attributes'] == map_dtype
+        assert collected.schema['attributes'] == map_dtype
+        assert collected['attributes'].to_list() == [{'x': 10, 'y': 20}, {'z': 30}]
