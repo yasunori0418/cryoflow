@@ -41,6 +41,8 @@ pip install cryoflow
 
 ### Using Nix
 
+The supported systems are `x86_64-linux`, `aarch64-linux` and `aarch64-darwin`. Intel Macs (`x86_64-darwin`) are not supported because nixpkgs has dropped the platform.
+
 If you have Nix installed, you can run cryoflow directly:
 
 ```bash

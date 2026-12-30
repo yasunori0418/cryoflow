@@ -41,6 +41,8 @@ pip install cryoflow
 
 ### Nix を使用
 
+対応システムは `x86_64-linux`、`aarch64-linux`、`aarch64-darwin` です。nixpkgs がサポートを終了したため、Intel Mac（`x86_64-darwin`）には対応していません。
+
 Nix をインストール済みの場合、以下で直接実行できます：
 
 ```bash
