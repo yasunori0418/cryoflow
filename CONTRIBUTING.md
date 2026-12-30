@@ -25,7 +25,7 @@ The following tools are required for development.
 
 Without Nix, you need:
 
-- Python 3.11 or later
+- Python 3.12 or later
 - [uv](https://docs.astral.sh/uv/)
 
 ---
@@ -146,7 +146,7 @@ ruff check --fix .
 
 Key settings (from `pyproject.toml`):
 
-- Target version: Python 3.11
+- Target version: Python 3.12
 - Line length: 120 characters
 - Quote style: single quotes
 

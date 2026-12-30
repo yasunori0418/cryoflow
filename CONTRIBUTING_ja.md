@@ -25,7 +25,7 @@ cryoflow への貢献に興味を持っていただきありがとうござい�
 
 Nix を使わない場合は以下が必要です。
 
-- Python 3.11 以上
+- Python 3.12 以上
 - [uv](https://docs.astral.sh/uv/)
 
 ---
@@ -146,7 +146,7 @@ ruff check --fix .
 
 主な設定（`pyproject.toml` より）：
 
-- ターゲットバージョン: Python 3.11
+- ターゲットバージョン: Python 3.12
 - 行長: 120 文字
 - クォートスタイル: シングルクォート
 
