@@ -1,14 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "nix": {
-    "enabled": true
-  },
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 5am on monday"]
   },
-  "enabledManagers": ["pep621", "nix", "github-actions"],
+  "enabledManagers": ["pep621", "github-actions"],
   "packageRules": [
     {
       "description": "Create individual PRs for each Python library",
@@ -16,38 +13,10 @@
       "groupName": null
     },
     {
-      "description": "Group root flake.nix inputs together",
-      "matchManagers": ["nix"],
-      "matchFileNames": ["flake.nix"],
-      "matchUpdateTypes": ["digest", "pin", "pinDigest"],
-      "groupName": "nix flake inputs (root)"
-    },
-    {
-      "description": "Group dev/flake.nix inputs together",
-      "matchManagers": ["nix"],
-      "matchFileNames": ["dev/flake.nix"],
-      "matchUpdateTypes": ["digest", "pin", "pinDigest"],
-      "groupName": "nix flake inputs (dev)"
-    },
-    {
       "description": "Descriptive PR title for uv.lock maintenance",
       "matchManagers": ["pep621"],
       "matchUpdateTypes": ["lockFileMaintenance"],
       "commitMessageExtra": "(uv.lock)"
-    },
-    {
-      "description": "Descriptive PR title for root flake.lock maintenance",
-      "matchManagers": ["nix"],
-      "matchFileNames": ["flake.nix"],
-      "matchUpdateTypes": ["lockFileMaintenance"],
-      "commitMessageExtra": "(flake.lock)"
-    },
-    {
-      "description": "Descriptive PR title for dev/flake.lock maintenance",
-      "matchManagers": ["nix"],
-      "matchFileNames": ["dev/flake.nix"],
-      "matchUpdateTypes": ["lockFileMaintenance"],
-      "commitMessageExtra": "(dev/flake.lock)"
     }
   ]
 }
