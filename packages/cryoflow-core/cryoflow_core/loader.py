@@ -6,7 +6,7 @@ import inspect
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Any, TypeVar
+from typing import Any
 
 import pluggy
 from returns.result import Failure, Result, Success
@@ -249,8 +249,6 @@ def load_plugins(
     return Success(pm)
 
 
-T = TypeVar('T', bound=BasePlugin)
-
 # Plugin type to hook name mapping
 _PLUGIN_TYPE_HOOKS: dict[type[BasePlugin], str] = {
     InputPlugin: 'register_input_plugins',
@@ -259,7 +257,7 @@ _PLUGIN_TYPE_HOOKS: dict[type[BasePlugin], str] = {
 }
 
 
-def get_plugins(pm: pluggy.PluginManager, plugin_type: type[T]) -> list[T]:
+def get_plugins[T: BasePlugin](pm: pluggy.PluginManager, plugin_type: type[T]) -> list[T]:
     """Retrieve registered plugin instances of the specified type.
 
     Args:
