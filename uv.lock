@@ -56,7 +56,7 @@ dev = [
 requires-dist = [
     { name = "cryoflow-core", editable = "packages/cryoflow-core" },
     { name = "cryoflow-plugin-collections", editable = "packages/cryoflow-plugin-collections" },
-    { name = "polars", specifier = ">=2.0" },
+    { name = "polars", specifier = ">=2.0,<3" },
 ]
 
 [package.metadata.requires-dev]
@@ -81,7 +81,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "pluggy", specifier = ">=1.5.0" },
-    { name = "polars", specifier = ">=2.0" },
+    { name = "polars", specifier = ">=2.0,<3" },
     { name = "pydantic", specifier = ">=2.10" },
     { name = "returns", specifier = ">=0.23.0" },
     { name = "typer", specifier = ">=0.21.1" },
@@ -101,7 +101,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "cryoflow-core", editable = "packages/cryoflow-core" },
-    { name = "polars", specifier = ">=2.0" },
+    { name = "polars", specifier = ">=2.0,<3" },
     { name = "returns", specifier = ">=0.23.0" },
 ]
 
