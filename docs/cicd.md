@@ -3,7 +3,7 @@
 ## Overview
 
 The cryoflow project uses GitHub Actions to configure its CI/CD pipeline.
-Python library and GitHub Actions updates are automatically managed by Renovate Bot. Nix dependencies are updated manually with `tack update`.
+Python library and GitHub Actions updates are automatically managed by Renovate Bot. The Update tack pins workflow updates Nix dependencies weekly and opens a PR.
 
 All workflows use Nix to standardize the build environment, installing Nix and configuring Cachix through a shared composite action (`setup-nix`).
 
@@ -32,6 +32,11 @@ All workflows use Nix to standardize the build environment, installing Nix and c
         |
         v
     [Cachix Push] ← Builds and pushes multi-platform Nix packages
+
+[Every Monday 04:17 JST | Manual execution]
+        |
+        v
+    [Update tack pins] ← Opens or updates a PR that updates Nix dependencies
 
 [Manual execution only]
     [Bump Version] ← Updates version across all packages, commits and pushes
@@ -228,6 +233,42 @@ Built artifacts are automatically pushed to the `yasunori0418` Cachix cache.
 
 ---
 
+### 6. Update tack pins (`update-tack-pins.yml`)
+
+| Item | Content |
+|------|---------|
+| Trigger | Every Monday 04:17 JST, manual execution |
+| Runner | `ubuntu-latest` |
+| Required permissions | `contents: read` (a GitHub App token is used for pushing and creating the PR) |
+
+#### Overview
+
+Updates the Nix dependencies (`.tack/pins.toml`) with `tack update` and opens a PR from the `update/tack-pins` branch to `main`.
+If an unmerged PR exists, that PR is updated. If nothing changed, no PR is created.
+
+#### Steps
+
+1. Checkout the `main` branch
+2. Setup Nix environment
+3. Run `tack update` with `tack` from nixpkgs
+4. Issue a GitHub App token
+5. Commit the changes in `.tack` and create or update a PR with the update log in its body
+
+A GitHub App token is used because a PR created with `GITHUB_TOKEN` does not trigger the Test workflow.
+
+The resolver (`.tack/default.nix`) is not updated, because it would be downgraded whenever `tack` in nixpkgs is older than the one that generated the committed resolver. To update it, run `tack init --resolver` locally.
+
+#### Required Variables and Secrets
+
+The GitHub App must be installed on this repository with write access to Contents and Pull requests.
+
+| Name | Type | Purpose |
+|------|------|---------|
+| `TACK_UPDATE_APP_CLIENT_ID` | Variable | Client ID of the GitHub App |
+| `TACK_UPDATE_APP_PRIVATE_KEY` | Secret | Private key of the GitHub App |
+
+---
+
 ## Shared Infrastructure
 
 ### Setup Nix Action (`.github/actions/setup-nix`)
@@ -273,7 +314,7 @@ Renovate Bot automatically updates the following dependencies.
 
 ### Not Managed
 
-Renovate does not manage the Nix dependencies (`.tack/pins.toml`). Update them with `tack update` and commit `.tack/pins.lock.json`.
+Renovate does not manage the Nix dependencies (`.tack/pins.toml`); the Update tack pins workflow updates them. To update immediately, run the workflow manually, or run `tack update` locally and commit `.tack/pins.lock.json`.
 
 ---
 

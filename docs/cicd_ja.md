@@ -3,7 +3,7 @@
 ## 概要
 
 cryoflow プロジェクトでは GitHub Actions を使用してCI/CDパイプラインを構成しています。
-Python ライブラリと GitHub Actions の更新は Renovate Bot によって自動管理されます。Nix の依存は `tack update` で手動更新します。
+Python ライブラリと GitHub Actions の更新は Renovate Bot によって自動管理されます。Nix の依存は Update tack pins ワークフローが毎週更新し、PR を作成します。
 
 全てのワークフローは Nix を使用してビルド環境を統一しており、共通の composite action (`setup-nix`) を通じて Nix のインストールと Cachix の設定を行います。
 
@@ -30,6 +30,11 @@ Python ライブラリと GitHub Actions の更新は Renovate Bot によって�
         |
         v
     [Cachix Push] ← マルチプラットフォームの Nix パッケージをビルド・プッシュ
+
+[毎週月曜 04:17 JST | 手動実行]
+        |
+        v
+    [Update tack pins] ← Nix の依存を更新する PR を作成・更新
 
 [手動実行のみ]
     [Bump Version] ← バージョンを一括更新し、コミット・プッシュ
@@ -224,6 +229,42 @@ Release ワークフローが成功した後に自動でトリガーされ、全
 
 ---
 
+### 6. Update tack pins (`update-tack-pins.yml`)
+
+| 項目 | 内容 |
+|------|------|
+| トリガー | 毎週月曜 04:17 JST、手動実行 |
+| 実行環境 | `ubuntu-latest` |
+| 必要権限 | `contents: read`（push と PR 作成には GitHub App のトークンを使用） |
+
+#### 概要
+
+Nix の依存 (`.tack/pins.toml`) を `tack update` で更新し、`update/tack-pins` ブランチから `main` への PR を作成します。
+未マージの PR があれば同じ PR を更新し、変更が無ければ PR を作成しません。
+
+#### 実行内容
+
+1. `main` ブランチをチェックアウト
+2. Nix 環境をセットアップ
+3. nixpkgs の `tack` で `tack update` を実行
+4. GitHub App のトークンを発行
+5. `.tack` の変更をコミットし、更新ログを本文に載せた PR を作成・更新
+
+`GITHUB_TOKEN` で作成した PR では Test ワークフローが起動しないため、GitHub App のトークンを使います。
+
+resolver (`.tack/default.nix`) は更新しません。nixpkgs の `tack` がコミット済みの resolver の生成元より古いと、内容が後退するためです。更新する場合は手元で `tack init --resolver` を実行します。
+
+#### 必要な変数・シークレット
+
+GitHub App には、このリポジトリへのインストールと、Contents・Pull requests の書き込み権限が必要です。
+
+| 名前 | 種別 | 用途 |
+|------|------|------|
+| `TACK_UPDATE_APP_CLIENT_ID` | 変数 | GitHub App の Client ID |
+| `TACK_UPDATE_APP_PRIVATE_KEY` | シークレット | GitHub App の秘密鍵 |
+
+---
+
 ## 共通インフラ
 
 ### Setup Nix Action (`.github/actions/setup-nix`)
@@ -269,7 +310,7 @@ Renovate Bot によって以下の依存関係が自動更新されます。
 
 ### 管理対象外
 
-Nix の依存 (`.tack/pins.toml`) は Renovate の対象外です。`tack update` で更新し、`.tack/pins.lock.json` をコミットします。
+Nix の依存 (`.tack/pins.toml`) は Renovate の対象外で、Update tack pins ワークフローが更新します。すぐに更新したい場合は、ワークフローを手動実行するか、手元で `tack update` を実行して `.tack/pins.lock.json` をコミットします。
 
 ---
 
