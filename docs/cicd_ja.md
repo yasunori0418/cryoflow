@@ -288,6 +288,16 @@ GitHub App には、このリポジトリへのインストールと、Contents�
 |--------------|------|
 | `CACHIX_AUTH_TOKEN` | Cachix への認証・書き込みトークン |
 
+### action の固定 (`.github/workflows/actions.lock`)
+
+外部 action は、[`gh actions-lock`](https://github.com/github/gh-actions-lock) が生成する `actions.lock` でコミット SHA に固定します。composite action の中で使う action も対象です。
+
+- `uses:` には SHA ではなく、完全なバージョンタグ（例: `actions/checkout@v7.0.1`）を書きます
+- リポジトリ内の composite action は `$/.github/actions/<name>` で参照します。`./` で参照すると、その中で使う action が lock の対象になりません
+- `uses:` を変更したら `gh actions-lock` で `actions.lock` を更新し、`gh actions-lock --verify` で確認して同じコミットに含めます。`actions.lock` は手で編集しません
+
+`gh actions-lock` は `gh extension install github/gh-actions-lock` でインストールします。
+
 ---
 
 ## 依存関係の自動更新 (Renovate)
@@ -299,7 +309,7 @@ Renovate Bot によって以下の依存関係が自動更新されます。
 | マネージャー | 対象 |
 |------------|------|
 | `pep621` | Python ライブラリ (`pyproject.toml`) |
-| `github-actions` | GitHub Actions のバージョン |
+| `github-actions` | GitHub Actions のバージョン（`uses:` と `actions.lock`） |
 
 ### 更新ルール
 
