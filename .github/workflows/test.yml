@@ -6,7 +6,9 @@ on:
     paths:
       - 'packages/**/*.py'
       - 'examples/**'
-      - 'dev/flake.nix'
+      - 'flake.nix'
+      - 'dev/flake-module.nix'
+      - '.tack/**'
       - 'pyproject.toml'
       - 'uv.lock'
       - '**/*.md'
@@ -16,7 +18,9 @@ on:
     paths:
       - 'packages/**/*.py'
       - 'examples/**'
-      - 'dev/flake.nix'
+      - 'flake.nix'
+      - 'dev/flake-module.nix'
+      - '.tack/**'
       - 'pyproject.toml'
       - 'uv.lock'
       - '**/*.md'
@@ -33,17 +37,17 @@ jobs:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Run ruff check
-        run: nix develop '.?dir=dev#ci' -c ruff check .
+        run: nix develop '.#ci' -c ruff check .
         env:
           TERM: "dumb"
 
       - name: Run ruff format check
-        run: nix develop '.?dir=dev#ci' -c ruff format --check .
+        run: nix develop '.#ci' -c ruff format --check .
         env:
           TERM: "dumb"
 
       - name: Run pyright
-        run: nix develop '.?dir=dev#ci' -c pyright
+        run: nix develop '.#ci' -c pyright
         env:
           TERM: "dumb"
 
@@ -58,6 +62,6 @@ jobs:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Run pytest
-        run: nix develop '.?dir=dev#ci' -c pytest
+        run: nix develop '.#ci' -c pytest
         env:
           TERM: "dumb"

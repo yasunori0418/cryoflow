@@ -55,6 +55,8 @@ inputs = {
 };
 ```
 
+cryoflow の Nix 依存は flake の inputs ではなく [tack](https://github.com/manic-systems/tack) で固定しているため、`inputs.cryoflow.inputs.nixpkgs.follows` を指定しても効きません。
+
 ### ソースからのインストール
 
 ```bash
@@ -77,13 +79,13 @@ cp example.envrc .envrc
 direnv allow
 ```
 
-このディレクトリに入ると、direnv は自動的に `dev/flake.nix` で定義された環境をアクティベートします。uv、ruff、pyright などのツールがすべて含まれた開発環境がセットアップされます。
+このディレクトリに入ると、direnv は自動的に `dev/flake-module.nix` で定義された環境をアクティベートします。uv、ruff、pyright などのツールがすべて含まれた開発環境がセットアップされます。
 
 #### Nix CLI を使用
 
 ```bash
-# dev/flake.nix の開発環境に入る
-nix develop ./dev
+# dev/flake-module.nix の開発環境に入る
+nix develop
 ```
 
 ## クイックスタート

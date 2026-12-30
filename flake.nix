@@ -1,41 +1,25 @@
 {
   description = "A plugin-driven columnar data processing CLI tool built on Polars LazyFrame.";
 
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-parts.url = "github:hercules-ci/flake-parts";
-
-    # Tool for interpreting `uv.lock` on Nix
-    pyproject-nix = {
-      url = "github:pyproject-nix/pyproject.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    uv2nix = {
-      url = "github:pyproject-nix/uv2nix";
-      inputs.pyproject-nix.follows = "pyproject-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Build system support
-    pyproject-build-systems = {
-      url = "github:pyproject-nix/build-system-pkgs";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.pyproject-nix.follows = "pyproject-nix";
-      inputs.uv2nix.follows = "uv2nix";
-    };
-  };
-
   outputs =
-    inputs@{ flake-parts, ... }:
-    flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [
-        # To import an internal flake module: ./other.nix
-        # To import an external flake module:
-        #   1. Add foo to inputs
-        #   2. Add foo as a parameter to the outputs function
-        #   3. Add here: foo.flakeModule
-
+    { self, ... }:
+    let
+      # Dependencies are managed in .tack/pins.toml instead of flake inputs.
+      # The `_`-prefixed attributes and __functor are tack internals, not inputs.
+      pins = removeAttrs (import ./.tack) [
+        "_meta"
+        "_patched"
+        "__functor"
       ];
+      # flake-parts resolves inputs' from self.inputs, not from the inputs argument.
+      inputs = pins // {
+        self = self // {
+          inputs = pins;
+        };
+      };
+    in
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = [ ./dev/flake-module.nix ];
       systems = [
         "x86_64-linux"
         "aarch64-linux"
@@ -80,7 +64,7 @@
             test = pythonSet.mkVirtualEnv "cryoflow-test-env" workspace.deps.all;
           };
 
-          # Expose workspace and pythonSet for dev/flake.nix
+          # Expose workspace and pythonSet for dev/flake-module.nix
           legacyPackages = {
             inherit workspace pythonSet;
           };

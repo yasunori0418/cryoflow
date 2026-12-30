@@ -46,7 +46,7 @@ cp example.envrc .envrc
 direnv allow
 ```
 
-When you enter the directory, direnv automatically activates the development environment defined in `dev/flake.nix`.
+When you enter the directory, direnv automatically activates the development environment defined in `dev/flake-module.nix`.
 The following tools are included:
 
 - `uv` - Python package management
@@ -58,7 +58,19 @@ The following tools are included:
 
 ```bash
 # Enter the development environment
-nix develop ./dev
+nix develop
+```
+
+### Updating Nix Dependencies
+
+Nix dependencies are declared in `.tack/pins.toml` and locked in `.tack/pins.lock.json`. Use [tack](https://github.com/manic-systems/tack) to update them.
+
+```bash
+# Update all dependencies
+tack update
+
+# Update a specific dependency
+tack update nixpkgs
 ```
 
 ### Using uv (without Nix)
@@ -85,8 +97,9 @@ cryoflow/
 │   └── cryoflow-plugin-collections/  # Built-in plugin collection
 │       ├── cryoflow_plugin_collections/
 │       └── tests/
+├── .tack/                         # Nix dependency declarations and lock (tack)
 ├── dev/
-│   └── flake.nix                  # Development Nix Flake configuration
+│   └── flake-module.nix           # flake-parts module for the development environment
 ├── docs/                          # Documentation
 │   ├── spec_ja.md / spec.md       # Specification
 │   ├── plugin_development_ja.md / plugin_development.md
@@ -119,7 +132,7 @@ pytest -v
 ### Running in the Same Environment as CI
 
 ```bash
-nix develop './dev#ci' -c pytest
+nix develop '.#ci' -c pytest
 ```
 
 Test paths are defined in `pyproject.toml` under `[tool.pytest.ini_options]`.

@@ -1,0 +1,54 @@
+{
+  "$declared": {
+    "flake-parts": "github:hercules-ci/flake-parts",
+    "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
+    "pyproject-build-systems": "github:pyproject-nix/build-system-pkgs",
+    "pyproject-nix": "github:pyproject-nix/pyproject.nix",
+    "uv2nix": "github:pyproject-nix/uv2nix"
+  },
+  "flake-parts": {
+    "type": "github",
+    "owner": "hercules-ci",
+    "repo": "flake-parts",
+    "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+    "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
+    "lastModified": 1796169493,
+    "public": true
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
+    "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
+    "lastModified": 1798465808,
+    "public": true
+  },
+  "pyproject-build-systems": {
+    "type": "github",
+    "owner": "pyproject-nix",
+    "repo": "build-system-pkgs",
+    "rev": "bdbc5f8dd2ad6136bb2ccecb14f6ec343965b194",
+    "narHash": "sha256-zBKFTg7tEGApNt+CEKI5+WNNomD5MZqYNBr+r6/Bmdg=",
+    "lastModified": 1794012432,
+    "public": true
+  },
+  "pyproject-nix": {
+    "type": "github",
+    "owner": "pyproject-nix",
+    "repo": "pyproject.nix",
+    "rev": "d43f0e74444c1f266c640fc49ce6ce6fb69d33c3",
+    "narHash": "sha256-NUMabnvaL/0Ah9WM9pBMXEp+dQjMSYjezZ/fNjXouLQ=",
+    "lastModified": 1793820880,
+    "public": true
+  },
+  "uv2nix": {
+    "type": "github",
+    "owner": "pyproject-nix",
+    "repo": "uv2nix",
+    "rev": "c361746c7d630d98b972378290547c8d35542a7a",
+    "narHash": "sha256-3CE1CEwprYlHRlRVkXDkhqec0jjF9Cti7tdk8vVDsCM=",
+    "lastModified": 1793272761,
+    "public": true
+  }
+}

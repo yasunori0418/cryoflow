@@ -1,0 +1,19 @@
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-unstable"
+
+[inputs.flake-parts]
+url = "github:hercules-ci/flake-parts"
+
+# Tool for interpreting `uv.lock` on Nix
+[inputs.pyproject-nix]
+url = "github:pyproject-nix/pyproject.nix"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.uv2nix]
+url = "github:pyproject-nix/uv2nix"
+follows = { nixpkgs = "nixpkgs", pyproject-nix = "pyproject-nix" }
+
+# Build system support
+[inputs.pyproject-build-systems]
+url = "github:pyproject-nix/build-system-pkgs"
+follows = { nixpkgs = "nixpkgs", pyproject-nix = "pyproject-nix", uv2nix = "uv2nix" }
