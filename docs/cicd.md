@@ -3,7 +3,7 @@
 ## Overview
 
 The cryoflow project uses GitHub Actions to configure its CI/CD pipeline.
-Dependency updates are automatically managed by Renovate Bot.
+Python library and GitHub Actions updates are automatically managed by Renovate Bot. Nix dependencies are updated manually with `tack update`.
 
 All workflows use Nix to standardize the build environment, installing Nix and configuring Cachix through a shared composite action (`setup-nix`).
 
@@ -15,8 +15,9 @@ All workflows use Nix to standardize the build environment, installing Nix and c
 [Pull Request opened / updated | Push to main branch]
         |
         v
-    [Test] ← Runs when packages/**/*.py, examples/**, dev/flake.nix,
-            pyproject.toml, uv.lock or **/*.md changes
+    [Test] ← Runs when packages/**/*.py, examples/**, flake.nix,
+            dev/flake-module.nix, .tack/**, pyproject.toml, uv.lock
+            or **/*.md changes
             (lint and pytest jobs run in parallel)
 
 [Push to main branch]
@@ -45,7 +46,7 @@ All workflows use Nix to standardize the build environment, installing Nix and c
 | Item | Content |
 |------|---------|
 | Trigger | PR, push to `main` branch, manual execution |
-| Target paths | `packages/**/*.py`, `examples/**`, `dev/flake.nix`, `pyproject.toml`, `uv.lock`, `**/*.md` |
+| Target paths | `packages/**/*.py`, `examples/**`, `flake.nix`, `dev/flake-module.nix`, `.tack/**`, `pyproject.toml`, `uv.lock`, `**/*.md` |
 | Runner | `ubuntu-latest` |
 | Jobs | `lint`, `pytest` (run in parallel) |
 
@@ -63,7 +64,7 @@ Python code blocks embedded in the documentation.
 
 1. Checkout repository
 2. Setup Nix environment (`setup-nix` composite action)
-3. Run the following three steps in the CI-dedicated Nix dev environment (`dev#ci`)
+3. Run the following three steps in the CI-dedicated Nix dev environment (`.#ci`)
    - `ruff check .` — detects lint rule violations
    - `ruff format --check .` — detects formatting drift (including code blocks in Markdown)
    - `pyright` — static type analysis (default mode)
@@ -72,7 +73,7 @@ Python code blocks embedded in the documentation.
 
 1. Checkout repository
 2. Setup Nix environment (`setup-nix` composite action)
-3. Run pytest in the CI-dedicated Nix dev environment (`dev#ci`)
+3. Run pytest in the CI-dedicated Nix dev environment (`.#ci`)
 
 #### Environment Variables
 
@@ -261,7 +262,6 @@ Renovate Bot automatically updates the following dependencies.
 | Manager | Target |
 |---------|--------|
 | `pep621` | Python libraries (`pyproject.toml`) |
-| `nix` | Nix flake inputs (`flake.nix`, `dev/flake.nix`) |
 | `github-actions` | GitHub Actions versions |
 
 ### Update Rules
@@ -269,9 +269,11 @@ Renovate Bot automatically updates the following dependencies.
 | Rule | Content |
 |------|---------|
 | Python libraries | Individual PR per library |
-| Root `flake.nix` inputs | Grouped as `nix flake inputs (root)` |
-| `dev/flake.nix` inputs | Grouped as `nix flake inputs (dev)` |
 | Lock file maintenance | Runs every Monday before 5am |
+
+### Not Managed
+
+Renovate does not manage the Nix dependencies (`.tack/pins.toml`). Update them with `tack update` and commit `.tack/pins.lock.json`.
 
 ---
 

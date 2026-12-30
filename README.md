@@ -55,6 +55,8 @@ inputs = {
 };
 ```
 
+cryoflow pins its Nix dependencies with [tack](https://github.com/manic-systems/tack) instead of flake inputs, so setting `inputs.cryoflow.inputs.nixpkgs.follows` has no effect.
+
 ### From Source
 
 ```bash
@@ -77,13 +79,13 @@ cp example.envrc .envrc
 direnv allow
 ```
 
-This automatically loads the development environment with Nix, including uv, ruff, and pyright tools. When you enter the directory, direnv automatically activates the environment defined in `dev/flake.nix`.
+This automatically loads the development environment with Nix, including uv, ruff, and pyright tools. When you enter the directory, direnv automatically activates the environment defined in `dev/flake-module.nix`.
 
 #### Using Nix CLI
 
 ```bash
-# Enter the development environment from dev/flake.nix
-nix develop ./dev
+# Enter the development environment from dev/flake-module.nix
+nix develop
 ```
 
 ## Quick Start

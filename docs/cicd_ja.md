@@ -3,7 +3,7 @@
 ## 概要
 
 cryoflow プロジェクトでは GitHub Actions を使用してCI/CDパイプラインを構成しています。
-依存関係の更新は Renovate Bot によって自動管理されます。
+Python ライブラリと GitHub Actions の更新は Renovate Bot によって自動管理されます。Nix の依存は `tack update` で手動更新します。
 
 全てのワークフローは Nix を使用してビルド環境を統一しており、共通の composite action (`setup-nix`) を通じて Nix のインストールと Cachix の設定を行います。
 
@@ -15,7 +15,7 @@ cryoflow プロジェクトでは GitHub Actions を使用してCI/CDパイプ�
 [プルリクエストの作成・更新 | main ブランチへのプッシュ]
         |
         v
-    [Test] ← packages/**/*.py、examples/**、dev/flake.nix、pyproject.toml、uv.lock、**/*.md の変更時に実行
+    [Test] ← packages/**/*.py、examples/**、flake.nix、dev/flake-module.nix、.tack/**、pyproject.toml、uv.lock、**/*.md の変更時に実行
             (lint ジョブと pytest ジョブを並列実行)
 
 [main ブランチへのプッシュ]
@@ -44,7 +44,7 @@ cryoflow プロジェクトでは GitHub Actions を使用してCI/CDパイプ�
 | 項目 | 内容 |
 |------|------|
 | トリガー | PR、`main` ブランチへの push、手動実行 |
-| 対象パス | `packages/**/*.py`、`examples/**`、`dev/flake.nix`、`pyproject.toml`、`uv.lock`、`**/*.md` |
+| 対象パス | `packages/**/*.py`、`examples/**`、`flake.nix`、`dev/flake-module.nix`、`.tack/**`、`pyproject.toml`、`uv.lock`、`**/*.md` |
 | 実行環境 | `ubuntu-latest` |
 | ジョブ | `lint`、`pytest`（並列実行） |
 
@@ -60,7 +60,7 @@ Markdown を対象パスに含めているのは、`ruff format` がドキュメ
 
 1. リポジトリをチェックアウト
 2. Nix 環境をセットアップ (`setup-nix` composite action)
-3. CI専用の Nix 開発環境 (`dev#ci`) で以下の3ステップを実行
+3. CI専用の Nix 開発環境 (`.#ci`) で以下の3ステップを実行
    - `ruff check .` — リントルール違反の検出
    - `ruff format --check .` — フォーマット差分の検出（Markdown 内のコードブロックを含む）
    - `pyright` — 静的型解析（デフォルトモード）
@@ -69,7 +69,7 @@ Markdown を対象パスに含めているのは、`ruff format` がドキュメ
 
 1. リポジトリをチェックアウト
 2. Nix 環境をセットアップ (`setup-nix` composite action)
-3. CI専用の Nix 開発環境 (`dev#ci`) で pytest を実行
+3. CI専用の Nix 開発環境 (`.#ci`) で pytest を実行
 
 #### 環境変数
 
@@ -258,7 +258,6 @@ Renovate Bot によって以下の依存関係が自動更新されます。
 | マネージャー | 対象 |
 |------------|------|
 | `pep621` | Python ライブラリ (`pyproject.toml`) |
-| `nix` | Nix flake 入力 (`flake.nix`、`dev/flake.nix`) |
 | `github-actions` | GitHub Actions のバージョン |
 
 ### 更新ルール
@@ -266,9 +265,11 @@ Renovate Bot によって以下の依存関係が自動更新されます。
 | ルール | 内容 |
 |-------|------|
 | Python ライブラリ | ライブラリごとに個別 PR を作成 |
-| ルート `flake.nix` の入力 | `nix flake inputs (root)` としてグループ化 |
-| `dev/flake.nix` の入力 | `nix flake inputs (dev)` としてグループ化 |
 | ロックファイルメンテナンス | 毎週月曜日 午前5時前に実行 |
+
+### 管理対象外
+
+Nix の依存 (`.tack/pins.toml`) は Renovate の対象外です。`tack update` で更新し、`.tack/pins.lock.json` をコミットします。
 
 ---
 

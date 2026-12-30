@@ -46,7 +46,7 @@ cp example.envrc .envrc
 direnv allow
 ```
 
-ディレクトリに入ると、`dev/flake.nix` で定義された開発環境が自動的にアクティベートされます。
+ディレクトリに入ると、`dev/flake-module.nix` で定義された開発環境が自動的にアクティベートされます。
 以下のツールが含まれた開発環境がセットアップされます。
 
 - `uv` - Python パッケージ管理
@@ -58,7 +58,19 @@ direnv allow
 
 ```bash
 # 開発環境に入る
-nix develop ./dev
+nix develop
+```
+
+### Nix 依存の更新
+
+Nix の依存は `.tack/pins.toml` に宣言し、`.tack/pins.lock.json` で固定しています。更新には [tack](https://github.com/manic-systems/tack) を使います。
+
+```bash
+# 全ての依存を更新
+tack update
+
+# 特定の依存のみ更新
+tack update nixpkgs
 ```
 
 ### uv を使用する場合（Nix なし）
@@ -85,8 +97,9 @@ cryoflow/
 │   └── cryoflow-plugin-collections/  # 組み込みプラグイン集
 │       ├── cryoflow_plugin_collections/
 │       └── tests/
+├── .tack/                         # Nix 依存の宣言とロック (tack)
 ├── dev/
-│   └── flake.nix                  # 開発用 Nix Flake 設定
+│   └── flake-module.nix           # 開発環境の flake-parts モジュール
 ├── docs/                          # ドキュメント
 │   ├── spec_ja.md / spec.md       # 仕様書
 │   ├── plugin_development_ja.md / plugin_development.md
@@ -119,7 +132,7 @@ pytest -v
 ### CI と同じ環境で実行
 
 ```bash
-nix develop './dev#ci' -c pytest
+nix develop '.#ci' -c pytest
 ```
 
 テストパスは `pyproject.toml` の `[tool.pytest.ini_options]` に定義されています。
