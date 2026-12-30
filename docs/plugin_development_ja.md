@@ -40,6 +40,7 @@
   - [12.1 型定義](#121-型定義)
   - [12.2 基底クラス API](#122-基底クラス-api)
   - [12.3 Polars メソッド参照](#123-polars-メソッド参照)
+  - [12.4 Polars 2 への移行](#124-polars-2-への移行)
 
 ---
 
@@ -220,6 +221,8 @@ from cryoflow_plugin_collections.libs.core import (
 ```
 
 **注意**: `polars` や `returns` を直接依存関係に追加する必要はありません。`cryoflow-plugin-collections` から提供されるものを使用してください。
+
+cryoflow 0.3.0 以降は Python 3.12 以上と Polars 2.x（`polars>=2.0,<3`）を要求します。Polars 1.x 向けに書いたプラグインを更新する場合は [12.4 Polars 2 への移行](#124-polars-2-への移行) を参照してください。
 
 ### 3.2 プロジェクト構造
 
@@ -1168,7 +1171,7 @@ description = "Custom plugins for Cryoflow"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "cryoflow-plugin-collections>=0.1.0",  # プラグイン開発用ライブラリ
+    "cryoflow-plugin-collections>=0.3.0",  # プラグイン開発用ライブラリ
 ]
 
 [project.optional-dependencies]
@@ -1659,6 +1662,45 @@ pl.col('value').count()
 # エイリアス（カラム名の変更）
 pl.col('old_name').alias('new_name')
 ```
+
+### 12.4 Polars 2 への移行
+
+cryoflow 0.3.0 で、要求する Polars が 1.x から 2.x（`polars>=2.0,<3`）に変わりました。`cryoflow_plugin_collections.libs.polars` は Polars の公開 API をそのまま re-export しているため、Polars 2 での変更はプラグインのコードにも影響します。
+
+#### 削除された API
+
+1.x で非推奨だった API が削除されています。主な置き換え先は次のとおりです。
+
+| 削除された API | 置き換え先 |
+|---|---|
+| `DataFrame.melt()` / `LazyFrame.melt()` | `unpivot()` |
+| `DataFrame.with_row_count()` / `LazyFrame.with_row_count()` | `with_row_index()` |
+| `Expr.where()` | `Expr.filter()` |
+
+`Expr` と `Series` の `cut()` / `qcut()` は非推奨です。
+
+テストを `pytest -W error::DeprecationWarning` で実行すると、非推奨 API の使用箇所を検出できます。
+
+#### Map 型
+
+Parquet と Arrow IPC の map 列は、`List(Struct)` ではなく `Map` 型として読み込まれます。`dry_run` に渡されるスキーマも `pl.Map` になります。
+
+```python
+from cryoflow_plugin_collections.libs.polars import pl
+
+# キーを指定して値を取り出す
+df.with_columns(pl.col('attributes').map.get('x').alias('x'))
+
+# List(Struct) を前提にした処理に渡す場合は cast する
+df.with_columns(pl.col('attributes').cast(pl.List(pl.Struct({'key': pl.String, 'value': pl.Int64}))))
+```
+
+#### 組み込みの入力プラグイン
+
+- Parquet の `ENUM` 列は `String` として読み込まれます。
+- `csv_scan` は常に 1 行目をヘッダとして扱います。ヘッダのない CSV では、1 行目の値が列名になります。
+
+変更点の全体は、[Polars 公式の移行ガイド](https://github.com/pola-rs/polars/blob/main/docs/source/releases/upgrade/2.md)を参照してください。
 
 ---
 
