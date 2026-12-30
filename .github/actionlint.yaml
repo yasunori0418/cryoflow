@@ -1,0 +1,5 @@
+paths:
+  .github/workflows/**/*.yml:
+    ignore:
+      # actionlint does not support the `$/` syntax for actions in this repository yet
+      - 'specifying action "\$/\.github/actions/[^"]+" in invalid format because ref is missing'

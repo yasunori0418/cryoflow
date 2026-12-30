@@ -8,12 +8,12 @@ runs:
   using: 'composite'
   steps:
     - name: Install Nix
-      uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      uses: cachix/install-nix-action@v32.1.1
       with:
         github_access_token: ${{ github.token }}
 
     - name: Setup Cachix (yasunori)
-      uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18
+      uses: cachix/cachix-action@v18.0.0
       with:
         name: yasunori0418
         authToken: ${{ inputs.cachix-auth-token }}
