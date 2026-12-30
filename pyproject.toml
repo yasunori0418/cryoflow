@@ -32,7 +32,7 @@ classifiers = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "polars>=1.37.1",
+    "polars>=2.0",
     "cryoflow-core",
     "cryoflow-plugin-collections",
 ]
