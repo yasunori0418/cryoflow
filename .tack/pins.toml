@@ -1,3 +1,7 @@
+# Let consumers that pin cryoflow with tack override or omit the pins below.
+[tack]
+recomposable = true
+
 [inputs.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-unstable"
 

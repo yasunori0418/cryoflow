@@ -2,11 +2,14 @@
   description = "A plugin-driven columnar data processing CLI tool built on Polars LazyFrame.";
 
   outputs =
-    { self, ... }:
+    { self, ... }@args:
     let
       # Dependencies are managed in .tack/pins.toml instead of flake inputs.
+      # Consumers that pin cryoflow with tack pass their follows / omit_inputs as tackOverrides.
+      # Take it from args, because Nix treats a named formal argument as a flake input.
+      tack = (import ./.tack) { overrides = args.tackOverrides or { }; };
       # The `_`-prefixed attributes and __functor are tack internals, not inputs.
-      pins = removeAttrs (import ./.tack) [
+      pins = removeAttrs tack [
         "_meta"
         "_patched"
         "__functor"

@@ -57,7 +57,7 @@ inputs = {
 };
 ```
 
-cryoflow の Nix 依存は flake の inputs ではなく [tack](https://github.com/manic-systems/tack) で固定しているため、`inputs.cryoflow.inputs.nixpkgs.follows` を指定しても効きません。
+cryoflow の Nix 依存は flake の inputs ではなく [tack](https://github.com/manic-systems/tack) で固定しているため、`inputs.cryoflow.inputs.nixpkgs.follows` を指定しても効きません。利用側も tack で cryoflow を固定している場合は、`.tack/pins.toml` の `follows` や `omit_inputs` で cryoflow の依存を上書き・省略できます。
 
 ### ソースからのインストール
 

@@ -57,7 +57,7 @@ inputs = {
 };
 ```
 
-cryoflow pins its Nix dependencies with [tack](https://github.com/manic-systems/tack) instead of flake inputs, so setting `inputs.cryoflow.inputs.nixpkgs.follows` has no effect.
+cryoflow pins its Nix dependencies with [tack](https://github.com/manic-systems/tack) instead of flake inputs, so setting `inputs.cryoflow.inputs.nixpkgs.follows` has no effect. If you also pin cryoflow with tack, you can override or omit its dependencies with `follows` or `omit_inputs` in your `.tack/pins.toml`.
 
 ### From Source
 
