@@ -29,7 +29,7 @@ workflows:
         - 'actions/create-github-app-token@v3.5.0'
         - 'cachix/cachix-action@v18.0.0'
         - 'cachix/install-nix-action@v32.1.1'
-        - 'peter-evans/create-pull-request@v8.1.5'
+        - 'peter-evans/create-pull-request@v8.1.7'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -51,9 +51,9 @@ dependencies:
         commit: 'sha1-f0447bf06aa65bf41cbcb8dc59be1676534b620c'
         owner_id: 36824654
         repo_id: 212301524
-    'peter-evans/create-pull-request@v8.1.5':
-        ref: 'v8.1.5'
-        commit: 'sha1-e5b5aa8e18f676760a46ca8f5678522165749f77'
+    'peter-evans/create-pull-request@v8.1.7':
+        ref: 'v8.1.7'
+        commit: 'sha1-ed93a59139395e0bda6bede05b747788823fdab4'
         owner_id: 18365890
         repo_id: 197176365
     'softprops/action-gh-release@v3.1.1':
