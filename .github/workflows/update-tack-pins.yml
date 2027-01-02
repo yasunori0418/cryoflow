@@ -54,7 +54,7 @@ jobs:
 
       # Does nothing when .tack has no changes
       - name: Create or update pull request
-        uses: peter-evans/create-pull-request@v8.1.5
+        uses: peter-evans/create-pull-request@v8.1.7
         with:
           token: ${{ steps.app-token.outputs.token }}
           sign-commits: true
